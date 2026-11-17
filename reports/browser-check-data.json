@@ -25,8 +25,8 @@
       "title": "全系统框架",
       "w": 828,
       "h": 520,
-      "nonBg": 2610,
-      "colors": 191,
+      "nonBg": 2613,
+      "colors": 194,
       "readouts": 4
     },
     {
@@ -35,8 +35,8 @@
       "title": "3D 轨道与星座",
       "w": 828,
       "h": 520,
-      "nonBg": 3133,
-      "colors": 250,
+      "nonBg": 3132,
+      "colors": 256,
       "readouts": 5
     },
     {
@@ -128,16 +128,16 @@
       "i": 1,
       "id": "system",
       "key": "band",
-      "hashBefore": 612024600,
-      "hashAfter": 1409085248,
+      "hashBefore": 1310407572,
+      "hashAfter": 1392475472,
       "readoutChanged": true
     },
     {
       "i": 2,
       "id": "scene3d",
       "key": "hKm",
-      "hashBefore": 4177523368,
-      "hashAfter": 2561667936,
+      "hashBefore": 1083439520,
+      "hashAfter": 2571392663,
       "readoutChanged": true
     },
     {
@@ -192,7 +192,7 @@
   "shots": [
     {
       "p": "/home/lsx/work/satcom-lab/reports/screenshots/overview.png",
-      "size": 125493
+      "size": 125302
     },
     {
       "p": "/home/lsx/work/satcom-lab/reports/screenshots/scene3d.png",
@@ -205,9 +205,9 @@
       "h": 477,
       "bitDepth": 8,
       "colorType": 2,
-      "bytes": 125493,
+      "bytes": 125302,
       "samples": 47700,
-      "nonBg": 7126,
+      "nonBg": 7119,
       "colors": 138
     },
     {

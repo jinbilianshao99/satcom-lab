@@ -1,14 +1,14 @@
 {
-  "capturedAt": "2026-11-09T07:20:47.327Z",
+  "capturedAt": "2026-11-17T02:03:20.420Z",
   "fileUrl": "file:///home/lsx/work/satcom-lab/index.html",
   "shots": {
     "scene3d": {
       "path": "/home/lsx/work/satcom-lab/reports/screenshots/upgraded-scene3d.png",
-      "bytes": 129788
+      "bytes": 129667
     },
     "system": {
       "path": "/home/lsx/work/satcom-lab/reports/screenshots/upgraded-system.png",
-      "bytes": 125546
+      "bytes": 125612
     }
   },
   "pix3d": {
@@ -16,22 +16,22 @@
       "darkPct": 62.6,
       "midPct": 33.3,
       "brightPct": 4.1,
-      "colorBuckets": 102,
+      "colorBuckets": 105,
       "medianLum": 22.7,
       "p90Lum": 58
     },
     "center": {
       "darkPct": 2.6,
-      "midPct": 85.6,
-      "brightPct": 11.8,
+      "midPct": 85.4,
+      "brightPct": 12,
       "colorBuckets": 81,
-      "medianLum": 48.7,
-      "p90Lum": 93.7
+      "medianLum": 49,
+      "p90Lum": 94.7
     }
   },
   "pixSys": {
     "whole": {
-      "darkPct": 48.4,
+      "darkPct": 48.5,
       "midPct": 48.1,
       "brightPct": 3.4,
       "colorBuckets": 89,
@@ -40,17 +40,17 @@
     },
     "center": {
       "darkPct": 17.1,
-      "midPct": 80,
+      "midPct": 79.9,
       "brightPct": 3,
       "colorBuckets": 48,
       "medianLum": 36.7,
-      "p90Lum": 62
+      "p90Lum": 61.7
     }
   },
   "flow3d": {
     "hashChanged": true,
-    "phaseFrom": 0.09399600000000004,
-    "phaseTo": 0.1739880000000001
+    "phaseFrom": 0.09199200000000002,
+    "phaseTo": 0.17398800000000006
   },
   "flowSys": {
     "hashChanged": true
@@ -121,19 +121,19 @@
       "h": 477,
       "bitDepth": 8,
       "colorType": 2,
-      "bytes": 129788,
+      "bytes": 129667,
       "samples": 47700,
-      "nonBg": 7232,
-      "colors": 141
+      "nonBg": 7228,
+      "colors": 142
     },
     "system": {
       "w": 900,
       "h": 477,
       "bitDepth": 8,
       "colorType": 2,
-      "bytes": 125546,
+      "bytes": 125612,
       "samples": 47700,
-      "nonBg": 7125,
+      "nonBg": 7126,
       "colors": 138
     },
     "baseline": {
