@@ -17,7 +17,14 @@
       </div>
     </div>
     <nav class="nav" id="nav" aria-label="教学模块导航"></nav>
-    <button type="button" class="glossary-open" id="glossary-open">📖 术语速查 <span class="glossary-count" id="glossary-count"></span></button>
+    <div class="sidebar-tools">
+      <div class="progress-wrap" id="progress-ring" style="--progress:0%">
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="progress-text" id="progress-text">0 / 8 模块已浏览</span>
+      </div>
+      <button type="button" class="glossary-open" id="glossary-open">📖 术语速查 <span class="glossary-count" id="glossary-count"></span></button>
+      <div class="shortcut-hint">按 <kbd>/</kbd> 快速查术语 · <kbd>Esc</kbd> 关闭</div>
+    </div>
     <div class="footer">
       <span class="badge">离线可用</span>
       <span class="hint">零依赖 · 双击即开</span>
@@ -27,6 +34,7 @@
   <main class="main" id="main">
     <header class="module-head">
       <div>
+        <div class="module-count" id="module-count">模块 1 / 8</div>
         <div class="module-title" id="module-title">载入中…</div>
         <div class="module-subtitle" id="module-subtitle"></div>
       </div>

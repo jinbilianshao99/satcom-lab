@@ -376,6 +376,488 @@
         pitfall: '10^0.3 = 1.9953 而不是精确 2，所以「两个 3 dB 加起来是 6 dB」只是近似；写成 6.0206 是把 3 dB 当精确 2 倍后的 20log₁₀(2)（幅度域），口径不同。功率域合路必须用 10log₁₀(Σ10^(a/10))，不能把 dB 数直接相加。',
         related: ['link', 'loss', 'mod'],
         extra: '物理核算里 dbSum(3,3) 取精确值 6.01029995664 dB，测试注释里把两种口径都写明了。'
+      },
+
+      /* ---------------- 扩充：星间/馈电链路与轨道（link / orbit） ---------------- */
+      {
+        id: 'isl',
+        term: 'ISL 星间链路',
+        en: 'Inter-Satellite Link',
+        group: 'link',
+        def: '星座内卫星之间直接建立的通信链路，可走激光或射频，让数据不落地就能跨星转发。',
+        unit: 'Gbps / km',
+        formula: '单跳时延 τ = d_ISL / c；相邻轨道面星间距随几何起伏',
+        pitfall: '容易把它想成「永远比地面路由快」：星间链路要过轨道面交界处的对准与捕获，拓扑周期变化，路由切换反而可能增加抖动；只有和地面段一起规划才真的省时延。',
+        related: ['link', 'delay', 'system'],
+        extra: '低轨星座用它把远端数据接力到有关口站可见的卫星，减少对全球地面站的依赖。'
+      },
+      {
+        id: 'laser_isl',
+        term: '激光星间链路',
+        en: 'Optical / Laser Inter-Satellite Link',
+        group: 'link',
+        def: '用窄束激光在星间传数据的 ISL，波长常在 1550 nm 附近，靠精密瞄准捕获跟踪建立链路。',
+        unit: 'Gbps',
+        formula: '波束发散角 θ ≈ λ/D_tx，比射频窄 3~4 个数量级；链路余量受指向误差主导',
+        pitfall: '容易以为「束越窄越省功率所以更好」：束越窄，星间相对运动下的捕获与跟踪就越难，一点微振动就可能丢链；它省的是功率和频谱，代价是 ATP（捕获跟踪瞄准）复杂度。',
+        related: ['link', 'beam', 'system'],
+        extra: '窄波束还天生抗截获，这也是军事与高安全链路偏爱激光的原因之一。'
+      },
+      {
+        id: 'feeder_link',
+        term: '馈电链路',
+        en: 'Feeder Link',
+        group: 'link',
+        def: '关口站与卫星之间承载用户业务汇聚上下的链路，区别于用户链路（用户终端到星）。',
+        unit: 'GHz',
+        formula: '关口站 EIRP 与 G/T 通常远高于用户终端，是全网预算里最「富裕」的一段',
+        pitfall: '容易把它和用户链路混算成同一条：馈电链路一般用更高频段、更大天线、更宽带宽，两端预算完全不同；把它当用户终端的预算会高估终端能力。',
+        related: ['link', 'system'],
+        extra: '直觉：用户链路像「最后一公里」到手机，馈电链路像「 backbone 光缆」把流量搬回核心网。'
+      },
+      {
+        id: 'walker',
+        term: 'Walker 星座',
+        en: 'Walker Constellation',
+        group: 'orbit',
+        def: '用「总星数/轨道面数/相位因子」三个参数描述的规则卫星星座，能保证地面覆盖均匀。',
+        unit: '—',
+        formula: '记法 T/P/F：T 总星数、P 轨道面数、F 相邻面相位差因子（0~P−1）',
+        pitfall: '容易只数「多少颗星」就以为覆盖够：同样总星数，P 和 F 选得不同，地面间隙与最小仰角差别很大；星座设计调的是三维参数，不是一个数。',
+        related: ['scene3d', 'system'],
+        extra: 'GPS、Galileo 以及不少低轨宽带星座都是 Walker 或其变体，好处是覆盖随地球自转仍保持规则图样。'
+      },
+      {
+        id: 'orbital_elements',
+        term: '轨道根数',
+        en: 'Orbital Elements (Keplerian Elements)',
+        group: 'orbit',
+        def: '六个数（半长轴、偏心率、倾角、升交点赤经、近地点幅角、真近点角）唯一确定卫星在轨道上的位置与形状。',
+        unit: 'km / deg',
+        formula: 'a, e, i, Ω, ω, ν；由 a 定周期 T = 2π√(a³/μ)',
+        pitfall: '容易以为「高度」就能代替根数：同样高度若偏心率、倾角不同，星下点轨迹完全不同；而且根数随时刻变（ν 随时间推进），必须带历元才有意义。',
+        related: ['scene3d', 'system'],
+        extra: 'TLE 两行根数就是这套根数的工程编码，3D 场景里根据它推出星下点与覆盖锥。'
+      },
+      {
+        id: 'ephemeris',
+        term: '星历',
+        en: 'Ephemeris',
+        group: 'orbit',
+        def: '按时间序列给出的卫星精确位置（有时含速度）表，供地面站算指向、多普勒与斜距。',
+        unit: 'km',
+        formula: '由轨道根数积分得到 r(t)；广播星历含时钟改正，精密星历精度可达厘米级',
+        pitfall: '容易把「星历」和「轨道根数」当一回事：根数是参数、星历是随时间展开的位置序列；用错历元或时间系统（UTC 与 GPST 差闰秒）会让定位偏差几百米。',
+        related: ['scene3d', 'doppler', 'delay'],
+        extra: '导航接收机开机先解广播星历，才能把「我到几颗星的距离」解成「我在哪」。'
+      },
+      {
+        id: 'pass_elevation_azimuth',
+        term: '过境与仰角/方位角',
+        en: 'Satellite Pass, Elevation and Azimuth',
+        group: 'ops',
+        def: '过境是卫星从升出地平面到落下的可见弧段；仰角是视线与地平面夹角，方位角是其在水平面的投影方向。',
+        unit: 'deg',
+        formula: 'E = asin[(r_sat·r_obs方向差)/(|r|)]；低仰角 E 小则斜距长、大气损耗大',
+        pitfall: '容易用「卫星在地平线上就算可见」：E 太低时大气与遮挡损耗剧增，工程上设最小仰角 E_min；方位角随过境连续转动，地面站天线要跟踪而不只是指向固定角。',
+        related: ['scene3d', 'loss', 'system'],
+        extra: '3D 场景里拖动观察点，能看到过境时仰角先升后降、星下点划过一条弧，这就是过境。'
+      },
+      {
+        id: 'station_keeping',
+        term: '轨道保持与退役',
+        en: 'Station Keeping and Deorbit',
+        group: 'ops',
+        def: '用推进器持续修正轨道以维持在标称位置（定点），寿命末期把卫星移出工作轨道或受控再入。',
+        unit: 'm/s / year',
+        formula: '年速度增量 Δv 预算决定推进剂装量，进而决定卫星寿命',
+        pitfall: '容易以为「入轨就一劳永逸」：日月引力、地球扁率（J2）会不断摄动，GEO 星若不南北保持会漂移、倾角变大；推进剂耗尽才是寿命的真正终点，而不是设备坏了。',
+        related: ['scene3d', 'system'],
+        extra: '退役时把 GEO 星抬到高出几百公里的「坟墓轨道」，是给后来者腾出宝贵的轨位。'
+      },
+      {
+        id: 'space_debris',
+        term: '空间碎片',
+        en: 'Space Debris',
+        group: 'ops',
+        def: '在轨失效卫星、火箭残骸与碰撞碎片等无控物体，是低轨与 GEO 带上的碰撞风险源。',
+        unit: '个 / km²',
+        formula: '碰撞风险随通量Φ×截面积×暴露时间增长（Kessler 综合征）',
+        pitfall: '容易只担心「大碎片」：厘米级碎片就足以击穿太阳能板、毫米级会打坏设备，而它们小到无法追踪规避；风险是「数量 × 相对速度」，不是单看大小。',
+        related: ['scene3d', 'system'],
+        extra: '一次在轨碰撞会制造更多碎片、再引发更多碰撞，这就是会自我放大的 Kessler 效应。'
+      },
+
+      /* ---------------- 扩充：传播与可用（prop） ---------------- */
+      {
+        id: 'xpd',
+        term: 'XPD 交叉极化鉴别度',
+        en: 'Cross-Polarization Discrimination',
+        group: 'prop',
+        def: '同频正交极化两路信号间，主极化功率与泄漏过来的交叉极化功率之比，衡量极化复用隔离好坏。',
+        unit: 'dB',
+        formula: 'XPD = 10log₁₀(P_主极化 / P_交叉极化)',
+        pitfall: '容易觉得「极化正交就完全隔离」：天线 imperfections、雨滴的非球形散射、法拉第旋转都会把能量漏到正交极化，XPD 有限的；雨衰越重 XPD 越差，所以复用容量在暴雨时会缩水。',
+        related: ['beam', 'loss', 'link'],
+        extra: '极化复用能让同一频带传两路，容量接近翻倍，代价就是接收端要靠 XPD 把它们分开。'
+      },
+      {
+        id: 'faraday_rotation',
+        term: '法拉第旋转',
+        en: 'Faraday Rotation',
+        group: 'prop',
+        def: '线极化波穿过电离层时，在地磁场作用下极化面发生的旋转，低频段（L/S）尤其明显。',
+        unit: 'deg',
+        formula: '旋转角 ∝ 电子总含量 TEC × 地磁场 / f²，随频率平方反比衰减',
+        pitfall: '容易以为「所有频段都要担心」：它按 1/f² 衰减，L 波段能转几十度、Ku/Ka 几乎可忽略；因此低频星地链路常改用圆极化来免疫，而不是硬去补偿旋转角。',
+        related: ['loss', 'link'],
+        extra: '直觉：电离层像一块随磁场扭转的「偏振糖纸」，线极化的方向被拧动，圆极化却不受影响。'
+      },
+      {
+        id: 'scintillation',
+        term: '电离层闪烁',
+        en: 'Ionospheric Scintillation',
+        group: 'prop',
+        def: '电离层电子密度不规则体使信号幅度与相位快速起伏的现象，赤道与高纬地区、傍晚后更常见。',
+        unit: 'dB',
+        formula: '幅度闪烁常用 S4 指数（0~1）度量，S4 越大起伏越剧烈',
+        pitfall: '容易把它当「另一种雨衰」慢慢补：闪烁是秒级到分钟级的快起伏，靠固定链路余量补不住，且低频、低仰角更严重；工程上要靠交织、分集和自适应机制扛。',
+        related: ['loss', 'link', 'mod'],
+        extra: '它和雨衰叠加时才最棘手——一个快、一个慢，链路预算要分别留账。'
+      },
+      {
+        id: 'tropo_iono',
+        term: '对流层与电离层影响',
+        en: 'Tropospheric and Ionospheric Effects',
+        group: 'prop',
+        def: '对流层（约 0~12 km）带来气体吸收、雨衰与折射，电离层（约 60~1000 km）带来色散、延迟与闪烁。',
+        unit: 'dB / ns',
+        formula: '对流层：气体 + 云雨衰减；电离层：群时延 ∝ TEC/f²（一阶色散项）',
+        pitfall: '容易把两者混为一谈：对流层损耗随频率升高而增（雨衰主导高频），电离层色散却随频率升高而减；一个补余量、一个靠双频校正，对策完全不同。',
+        related: ['loss', 'delay', 'link'],
+        extra: '低频看电离层脸色、高频看天气脸色，中间 Ku/Ka 频段则两头都要兼顾。'
+      },
+      {
+        id: 'availability_diversity',
+        term: '链路可用性与分集',
+        en: 'Link Availability and Diversity',
+        group: 'prop',
+        def: '可用性是链路满足门限的时间占比；分集用多条独立路径（站点/频率/极化）降低同时失效的概率。',
+        unit: '%',
+        formula: '不可用度 ≈ 各独立路径不可用度之积；站点分集要求两站降雨事件不相关（相距数十 km）',
+        pitfall: '容易把「99.9%」当「全年不停」：0.1% 不可用就是一年约 8.8 小时中断；而且两站挨太近会同时下雨，分集形同虚设，必须拉开到降雨不相关的距离。',
+        related: ['loss', 'link', 'system'],
+        extra: '电信级常要 99.99%（约 53 分钟/年），光靠加功率补不了雨衰，得靠站点分集。'
+      },
+      {
+        id: 'sun_outage',
+        term: '日凌',
+        en: 'Sun Outage / Sun Transit',
+        group: 'prop',
+        def: '春分、秋分前后太阳、卫星、地面站排成一线，太阳强噪声淹没卫星信号造成短时中断。',
+        unit: '天 / 次',
+        formula: '发生在太阳赤纬与星下点纬度一致的几天，每天持续数分钟到十余分钟',
+        pitfall: '容易以为是设备故障去排查：日凌是每年可预报的天文现象，同频段的地面站会同时受影响；它不损坏硬件，等太阳移开角距就恢复。',
+        related: ['loss', 'link', 'system'],
+        extra: '可以提前算出窗口，提前切换备用星或备站，把影响安排在低话务时段。'
+      },
+
+      /* ---------------- 扩充：链路预算与增益（link） ---------------- */
+      {
+        id: 'upc',
+        term: 'UPC 上行功率控制',
+        en: 'Uplink Power Control',
+        group: 'link',
+        def: '地面站根据上行链路衰耗（主要是雨衰）动态提高发射功率，以维持卫星接收端电平稳定。',
+        unit: 'dB',
+        formula: '补偿量 ≈ 上行雨衰增量，受地面站最大 EIRP 与功放回退限制',
+        pitfall: '容易以为「衰多少补多少、无限补」：功放有饱和上限，越接近饱和非线性互调越严重，回退又吃掉功率；补过头还会对其他用户造成干扰，必须闭环且有限幅。',
+        related: ['link', 'loss', 'system'],
+        extra: '因为透明转发器救不回上行噪声，把上行在地面上「补够」比事后补救划算得多，这是 UPC 的意义。'
+      },
+      {
+        id: 'bdp',
+        term: 'BDP 时延带宽积',
+        en: 'Bandwidth-Delay Product',
+        group: 'link',
+        def: '链路在往返时延窗口内可容纳的未确认数据量，决定「管道」里能同时塞多少比特。',
+        unit: 'bit',
+        formula: 'BDP = 带宽(Bbps) × 往返时延 RTT(s)',
+        pitfall: '容易只盯带宽以为「带宽大就快」：GEO 单程约 119 ms，RTT 约 240 ms，1 Gbps 链路的 BDP 约 30 MB；TCP 发送窗小于 BDP 时管道填不满，带宽再高也跑不满。',
+        related: ['delay', 'link', 'system'],
+        extra: '高时延卫星网要调大 TCP 窗口或做 PEP（协议加速），就是为了让飞行中的数据量匹配 BDP。'
+      },
+
+      /* ---------------- 扩充：调制编码与多址（mod） ---------------- */
+      {
+        id: 'acm',
+        term: 'ACM 自适应编码调制',
+        en: 'Adaptive Coding and Modulation',
+        group: 'mod',
+        def: '接收端把信道质量反馈给发送端，实时切换调制阶数与编码率，在链路变化时尽量保持连通与吞吐。',
+        unit: '—',
+        formula: '按实测 C/N₀ 选 MODCOD：晴天高阶高速率、雨天低阶低速率',
+        pitfall: '容易以为 ACM 能「消灭雨衰」：它只是牺牲速率换连通，速率会随天气掉下来；而且反馈回路有时延，快衰落（如闪烁）下来不及跟上。',
+        related: ['mod', 'link', 'loss'],
+        extra: 'DVB-S2X 的卖点之一就是把 ACM 粒度做细，让每一档信噪比都有合适模式可用。'
+      },
+      {
+        id: 'modcod',
+        term: 'MODCOD 调制编码组合',
+        en: 'Modulation and Coding Combination',
+        group: 'mod',
+        def: '一对确定的「调制阶数 + 前向纠错码率」，是 DVB-S2/S2X 里调度链路的基本模式单元。',
+        unit: '—',
+        formula: '频谱效率 η = r · log₂(M)；不同 MODCOD 对应不同 Eb/N0 门限',
+        pitfall: '容易只看调制阶数就判断好坏：同一个 16QAM 配 1/2 还是 3/4 码率，门限与速率差很多；真正决定性能的是 MODCOD 这一整对，不是单独的 M。',
+        related: ['mod', 'link'],
+        extra: 'ACM 切换时，本质上就是在预定义的一张 MODCOD 表里按信噪比挑一行。'
+      },
+      {
+        id: 'ldpc_turbo_polar',
+        term: 'LDPC / Turbo / Polar 码',
+        en: 'LDPC / Turbo / Polar Codes',
+        group: 'mod',
+        def: '三类逼近香农限的现代纠错码：LDPC 靠稀疏校验矩阵、Turbo 靠并行级联、Polar 靠信道极化。',
+        unit: 'dB',
+        formula: '同码率下编码增益约 5~7 dB；DVB-S2 用 LDPC+BCH，5G 控制信道用 Polar',
+        pitfall: '容易觉得「码越新越好、能无限逼近香农限」：越接近限，译码迭代次数和时延越大，存在纠错性能与实现复杂度的取舍；选码要看标准场景而非单看 gain。',
+        related: ['mod', 'link'],
+        extra: 'LDPC 已成为卫星通信主流（DVB-S2/X、CCSDS 都采用），Polar 则在 5G 控制面大放异彩。'
+      },
+      {
+        id: 'interleave_soft',
+        term: '交织与软判决',
+        en: 'Interleaving and Soft Decision',
+        group: 'mod',
+        def: '交织把相邻比特打散以对抗突发错误；软判决把「可信度」而非硬 0/1 交给译码器。',
+        unit: '—',
+        formula: '软判决相对硬判决可多约 2 dB 增益；交织深度换突发容错与附加时延',
+        pitfall: '容易只加纠错码却不交织：遇到雨衰造成的成片突发错误，码字会集中超纠错能力；但交织越深时延越大，实时业务不能无限加深。软判决的关键「为什么强」是保留了可信度信息，硬判决把它扔掉了。',
+        related: ['mod', 'delay'],
+        extra: '直觉：把鸡蛋分到不同篮子（交织），再告诉接收端「这个蛋有几成把握」（软判决），译码就稳得多。'
+      },
+      {
+        id: 'ber_fer',
+        term: 'BER 与 FER',
+        en: 'Bit Error Rate / Frame Error Rate',
+        group: 'mod',
+        def: 'BER 是出错比特占比，FER 是出错帧占比；FER 通常远大于 BER，因为一帧里错一个比特就算坏帧。',
+        unit: '—',
+        formula: 'FER ≈ 1 − (1 − BER)^N_frame；一帧 N 比特越多，FER 越高',
+        pitfall: '容易把 BER=10⁻⁶ 当成「几乎不丢包」：若一帧 1500 字节，FER ≈ 1.2%，视频仍会花屏；衡量业务质量要看 FER/PER，而不是只看 BER。',
+        related: ['mod', 'link'],
+        extra: '所以链路设计常给 BER 定很严的目标，就是为了把上层 FER 压到可接受。'
+      },
+      {
+        id: 'sync_acquisition',
+        term: '捕获与同步',
+        en: 'Acquisition and Synchronization',
+        group: 'mod',
+        def: '接收机先从未知频偏/相位中捕获信号，再维持载波、定时与帧同步，才能正确解调。',
+        unit: 's / Hz',
+        formula: '捕获时间随搜索频偏范围与积分时间增长；锁相环带宽决定跟踪与噪声的取舍',
+        pitfall: '容易以为「有信号就能解」：低轨多普勒频偏达 ±几十 kHz，若捕获范围不够或扫频太慢，过境期间根本锁不上；环带宽太宽噪声大、太窄又跟不上变化。',
+        related: ['doppler', 'mod'],
+        extra: '前导序列（preamble）就是给捕获用的「握手信号」，先对齐再传真正数据。'
+      },
+      {
+        id: 'near_far',
+        term: '远近效应',
+        en: 'Near-Far Effect',
+        group: 'mod',
+        def: 'CDMA 中近处强用户的信号会淹没远处弱用户，因为扩频码不完全正交，需精确功率控制才能共存。',
+        unit: 'dB',
+        formula: '要求各用户到达接收机的功率近似相等；功率控制精度直接决定系统容量',
+        pitfall: '容易以为「扩频码正交就互不干扰」：上行异步到达时码不再严格正交，近端大功率用户的泄漏就成了远端用户的噪声；这正是 CDMA 必须做闭环功控的原因。',
+        related: ['mod', 'system'],
+        extra: '它解释了为什么 CDMA 系统「功率控制就是容量」——控不好，一个手机就能压垮一整个小区。'
+      },
+      {
+        id: 'guard_intervals',
+        term: '保护间隔与保护带',
+        en: 'Guard Interval / Guard Band',
+        group: 'mod',
+        def: 'TDMA 时隙之间留的时间空隙、FDMA 载波之间留的频率空隙，用来吸收定时误差与滤波滚降。',
+        unit: 'ms / kHz',
+        formula: 'TDMA 保护间隔 ≥ 传播时延差 + 同步抖动；FDMA 保护带 ≥ 滤波器过渡带',
+        pitfall: '容易把保护间隔当「纯浪费」想删掉：没有它，相邻时隙的突发信号因传播时延不同会重叠、相邻载波会因滤波器滚降互相串扰；它是可靠性的必要开销。',
+        related: ['mod', 'delay'],
+        extra: 'OFDM 里的循环前缀也是一种保护间隔，用来对抗多径造成的符号间干扰。'
+      },
+      {
+        id: 'dvb_s2x',
+        term: 'DVB-S2X',
+        en: 'Digital Video Broadcasting — Satellite 2 Extensions',
+        group: 'mod',
+        def: 'DVB-S2 的扩展标准，加入更细的 MODCOD、更高阶调制与更好的滚降，提升卫星链路频谱效率。',
+        unit: '—',
+        formula: '支持 0.05~0.35 滚降系数；MODCOD 更密集便于 ACM 精细适配',
+        pitfall: '容易把它当「又发明了一套新调制」：S2X 是 S2 的增强而非替代，核心仍是 LDPC+BCH 与 ACM，主要提升在更细的模式粒度和更窄的滚降；别把回退兼容当成零成本升级。',
+        related: ['mod', 'link'],
+        extra: '更细的 MODCOD 阶梯让 ACM 在雨衰变化时能「小步快跑」，而不是大档位跳变浪费容量。'
+      },
+      {
+        id: 'ccsds',
+        term: 'CCSDS',
+        en: 'Consultative Committee for Space Data Systems',
+        group: 'mod',
+        def: '空间数据系统咨询委员会制定的一套星地数据传输与帧格式标准，广泛用于深空与航天任务。',
+        unit: '—',
+        formula: '规定包头、纠错（如 LDPC）、帧结构与信道编码，保证不同机构设备互操作',
+        pitfall: '容易把它和 DVB-S2 当成同一体系的两套「 competitor」：CCSDS 面向航天/深空、强调互操作与远距离低信噪比，DVB-S2 面向广播宽带；帧格式和场景不同，不能混用。',
+        related: ['mod', 'system'],
+        extra: '深空探测器动辄几亿公里，CCSDS 的强纠错与小帧格式正是为那种极端链路设计的。'
+      },
+
+      /* ---------------- 扩充：天线与波束（ant） ---------------- */
+      {
+        id: 'phased_array',
+        term: '相控阵与波束赋形',
+        en: 'Phased Array and Beamforming',
+        group: 'ant',
+        def: '用大量小阵元按特定相位叠加，无需机械转动就能把波束指向任意方向或塑形成所需覆盖。',
+        unit: 'deg / dBi',
+        formula: '阵元间距 d ≈ λ/2 避免栅瓣；指向角由相邻阵元相位差 Δφ = 2πd·sinθ/λ 决定',
+        pitfall: '容易以为「移相就能指哪打哪、没有代价」：阵元间距超过 λ/2 会出现栅瓣（把能量射到错误方向），而且波束扫描越偏离法线增益越低、波束越宽；扫描范围是有限的。',
+        related: ['beam', 'scene3d'],
+        extra: '低轨用户终端要在卫星快速移动中保持对准，相控阵电子扫描比机械转盘快得多。'
+      },
+      {
+        id: 'digital_beamforming',
+        term: '数字波束形成 DBF',
+        en: 'Digital Beamforming',
+        group: 'ant',
+        def: '在每个阵元（或子阵）后接独立接收通道并数字化，再用数字加权合成多个可同时指向的波束。',
+        unit: '—',
+        formula: '各阵元采样乘复权重 w_i 后求和：y = Σ w_i·x_i；权重决定指向与零陷',
+        pitfall: '容易觉得「数字波束就是多接几个天线」：真正的 DBF 要求通道间幅相校准一致，否则旁瓣抬高、零陷变浅；每通道一套 ADC 也带来功耗与数据量，星上资源有限。',
+        related: ['beam', 'system'],
+        extra: 'DBF 能「一边跟踪多个用户、一边在干扰方向形成零陷」，这是模拟波束很难做到的。'
+      },
+      {
+        id: 'multi_beam_reuse',
+        term: '多波束与频率复用',
+        en: 'Multi-Beam and Frequency Reuse',
+        group: 'ant',
+        def: '用多个窄波束分别覆盖不同区域，并在空间隔离的波束间重复使用同一频段以提升系统容量。',
+        unit: '—',
+        formula: '系统容量 ≈ 单波束容量 × 频率复用次数；复用距离由波束间隔离（旁瓣/XPD）决定',
+        pitfall: '容易以为「波束越多容量线性涨」：波束间旁瓣重叠会造成同频干扰，复用越密隔离越差；容量提升有上限，要靠波束间隔离与极化复用共同保证。',
+        related: ['beam', 'link'],
+        extra: '高通量卫星（HTS）就是靠几十上百个多波束 + 多次频率复用，把容量做到传统广域波束的几十倍。'
+      },
+
+      /* ---------------- 扩充：星上载荷与转发（payload） ---------------- */
+      {
+        id: 'obo_papr',
+        term: 'OBO 回退与 PAPR 峰均比',
+        en: 'Output Back-Off and Peak-to-Average Power Ratio',
+        group: 'payload',
+        def: 'PAPR 是信号峰值功率与平均功率之比；OBO 是为避免功放非线性失真，把工作点从饱和点退回的分贝数。',
+        unit: 'dB',
+        formula: 'OBO = P_sat − P_out；高峰均比（OFDM 可达 10 dB+）要求更大回退',
+        pitfall: '容易把「回退越多越安全」当好事：回退越大功放效率越低、星上又费电又发热；但回退不足会让峰值进饱和、产生互调与频谱再生。关键「为什么」是多载波信号峰值叠加强，平均功率不高但瞬时很高。',
+        related: ['system', 'link'],
+        extra: '直觉：功放像水管，平时细流、偶尔洪峰；管子得按洪峰留余量，否则溢出来（失真）就串到别的频道。'
+      },
+      {
+        id: 'local_oscillator',
+        term: '本振与变频',
+        en: 'Local Oscillator and Frequency Conversion',
+        group: 'payload',
+        def: '本振提供稳定参考频率，与输入信号混频把频谱搬移（下变频到中频或上变频到射频）。',
+        unit: 'GHz',
+        formula: 'f_IF = |f_RF − f_LO|；镜像频率 f_RF ± 2f_IF 需用滤波或镜像抑制',
+        pitfall: '容易以为「变频只是挪个频率、信号不变」：本振的相位噪声会叠加到信号上，镜频干扰若不抑制会一起混进中频；本振不稳还会造成频偏，低轨多普勒本就大，雪上加霜。',
+        related: ['system', 'mod'],
+        extra: '转发器本振固定差值决定上下行频 pairing（如 Ku 上行 14 GHz、下行 12 GHz），这是频段成对出现的根因。'
+      },
+      {
+        id: 'diplexer',
+        term: '双工器',
+        en: 'Diplexer / Duplexer',
+        group: 'payload',
+        def: '让收发共用一副天线的器件，靠频率选择性把发射与接收通路隔开，防止高功率发射灌进灵敏接收机。',
+        unit: 'dB / MHz',
+        formula: '收发隔离度 = 发射端到接收端的抑制，通常需数十 dB',
+        pitfall: '容易把它当「简单的三通接头」：隔离度不够时，发射机的强信号会阻塞甚至烧毁 LNB；而且它插损会同时影响收发预算，隔离、插损、带宽三者要一起权衡。',
+        related: ['system', 'link'],
+        extra: 'FDD 系统靠双工器实现「同一时刻收和发」，与 TDD 靠时间错开是两种不同思路。'
+      },
+      {
+        id: 'waveguide_feed',
+        term: '波导与馈源',
+        en: 'Waveguide and Feed Horn',
+        group: 'ant',
+        def: '波导是约束高频电磁波沿路径传输的金属管；馈源（喇叭）在天线焦点处把波照射到反射面并收集回波。',
+        unit: 'dB / cm',
+        formula: '波导尺寸决定可传模式与截止频率；馈源照射效率影响天线增益 η',
+        pitfall: '容易觉得「馈线只是根管子、损耗可忽略」：频率越高波导越小、加工与接头精度要求越苛刻，一点间隙就漏能、进水更糟；馈源没对准焦点会显著降低增益并抬高旁瓣。',
+        related: ['beam', 'link'],
+        extra: '高频段常说「馈源是天线的心脏」——它决定能量能不能高效地送上反射面、再聚成波束。'
+      },
+
+      /* ---------------- 扩充：时延与其他（delay / ops） ---------------- */
+      {
+        id: 'g114',
+        term: 'G.114 时延标准',
+        en: 'ITU-T G.114 Delay Recommendation',
+        group: 'ops',
+        def: 'ITU-T 关于语音单向时延的建议：150 ms 以内通常可接受，超过 400 ms 通话体验明显变差。',
+        unit: 'ms',
+        formula: 'GEO 单程传播约 119 ms，一跳已接近 150 ms 门限；四跳约 477 ms 远超 400 ms',
+        pitfall: '容易把「GEO 一跳 119 ms」当成全部时延：它只是传播时延，加上编码、排队、处理才是一向时延；GEO 打电话的「可感知延迟」正是传播时延已吃掉大半预算，加上处理就超标。',
+        related: ['delay', 'system'],
+        extra: '这就是为什么低轨星座对实时语音/游戏有吸引力——把传播时延从百毫级降到几十毫级。'
+      },
+      {
+        id: 'doppler_search',
+        term: '多普勒搜索',
+        en: 'Doppler Search / Frequency Acquisition',
+        group: 'ops',
+        def: '接收机在未知频偏范围内分段试探、找到并锁定实际多普勒频偏的捕获过程。',
+        unit: 'kHz',
+        formula: 'LEO 过境频偏约 ±几十 kHz；搜索步长需小于捕获环带宽',
+        pitfall: '容易以为「搜得越快越好」：积分时间太短 detects不到弱信号、太长又跟不上频率变化率（多普勒变化率大）；步长过大直接漏锁，过境只有几分钟，搜索策略直接决定能否用上这颗星。',
+        related: ['doppler', 'mod'],
+        extra: '有星历的话可以预判频移曲线、缩小搜索范围，所以星历越准，捕获越快。'
+      },
+      {
+        id: 'vsat',
+        term: 'VSAT 甚小口径终端',
+        en: 'Very Small Aperture Terminal',
+        group: 'ops',
+        def: '用约 0.6~2.4 米小天线的卫星地面终端，广泛部署在银行、加油站、偏远站点。',
+        unit: 'm',
+        formula: '天线小 → G/T 低 → 常靠较高 EIRP 的星与低效但稳健的 MODCOD 补偿',
+        pitfall: '容易把 VSAT 当「便宜就能到处用」：小天线增益与 G/T 都低、波束宽易受干扰，链路余量天生紧张；它适合低速率、广覆盖场景，不是高速主干的替代。',
+        related: ['system', 'link'],
+        extra: 'VSAT 网络的星形拓扑（大量小站对一个 Hub）正是靠中心站的大天线与大功率把小站的短板补起来。'
+      },
+      {
+        id: 'gateway',
+        term: '关口站 / 网关',
+        en: 'Gateway / Hub Earth Station',
+        group: 'ops',
+        def: '连接卫星网络与地面核心网的大型地面站，负责用户业务的汇聚、馈电链路收发与协议转换。',
+        unit: '—',
+        formula: '关口站 EIRP 与 G/T 高，常配大天线、多功放与站点分集',
+        pitfall: '容易把关口站和用户终端画成同一类节点：关口站是网络侧枢纽、能力远高于终端；同一颗星下，用户走用户链路、关口走馈电链路，两段预算和频段都不同。',
+        related: ['system', 'link'],
+        extra: '低轨星座要在全球布不少关口站，还要考虑用户星可见时是否恰好也有关口可见——这直接影响服务可用性。'
+      },
+      {
+        id: 'pingpong',
+        term: '乒乓切换',
+        en: 'Ping-Pong Handover',
+        group: 'ops',
+        def: '终端在两颗星（或两个波束）覆盖边界因信号波动反复来回切换的现象。',
+        unit: '次 / s',
+        formula: '由切换门限与迟滞（hysteresis）决定：迟滞太小易抖，太大则切得晚',
+        pitfall: '容易以为「信号一差就立刻切最好」：没有迟滞和驻留时间，边界处的快衰落会让终端在两星间来回横跳，反而增加中断与信令开销；切太晚又会掉链，需要权衡。',
+        related: ['beam', 'delay', 'system'],
+        extra: '直觉：像进电梯时手机在两家运营商间反复跳——设个「黏住当前」的迟滞就稳了。'
       }
     ]
   };

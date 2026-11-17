@@ -12,13 +12,13 @@
 | # | 文件 | 大小 | 结论 |
 |---|---|---|---|
 | 1 | `DESIGN.md` | 12111 B | PASS |
-| 2 | `README.md` | 8769 B | PASS |
-| 3 | `index.html` | 4062 B | PASS |
+| 2 | `README.md` | 9556 B | PASS |
+| 3 | `index.html` | 4523 B | PASS |
 | 4 | `js/physics.js` | 5688 B | PASS |
 | 5 | `js/viz.js` | 67435 B | PASS |
-| 6 | `js/app.js` | 22300 B | PASS |
+| 6 | `js/app.js` | 24595 B | PASS |
 | 7 | `content/lessons.js` | 92865 B | PASS |
-| 8 | `css/style.css` | 30200 B | PASS |
+| 8 | `css/style.css` | 33057 B | PASS |
 | 9 | `tests/physics.test.mjs` | 8279 B | PASS |
 
 另附 `tests/structure-check.mjs`（本清点脚本自身）与 `CONTRACT.md`（接口契约）。

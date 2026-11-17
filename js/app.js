@@ -17,6 +17,7 @@
   var App = {
     lessons: [],
     current: 0,
+    visited: {},
     params: {},
     scene: null,
     state: { scene: null, tSec: 0, flowTSec: 0, selectedBlock: null, hoverBlock: null },
@@ -40,11 +41,32 @@
       a.type = 'button';
       a.className = 'nav-item' + (i === 0 ? ' active' : '');
       a.setAttribute('data-index', String(i));
-      a.innerHTML = '<span class="nav-icon">' + (les.icon || '•') + '</span>' +
-                    '<span class="nav-label">' + esc(les.title) + '</span>';
+      a.innerHTML = '<span class="nav-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+                    '<span class="nav-icon">' + (les.icon || '•') + '</span>' +
+                    '<span class="nav-label">' + esc(les.title) + '</span>' +
+                    '<span class="nav-check" aria-hidden="true">✓</span>';
       a.addEventListener('click', function () { select(i); });
       nav.appendChild(a);
     });
+    updateProgress();
+  }
+
+  /* 学习进度：访问过的模块打勾，侧栏显示「已看 n / 共 m」 */
+  function updateProgress() {
+    var items = document.querySelectorAll('.nav-item');
+    for (var k = 0; k < items.length; k++) {
+      items[k].classList.toggle('visited', App.visited[k] === true);
+    }
+    var box = $('progress-ring');
+    if (box) {
+      var done = 0;
+      for (var j = 0; j < App.lessons.length; j++) { if (App.visited[j]) { done++; } }
+      var pct = App.lessons.length ? Math.round(done / App.lessons.length * 100) : 0;
+      box.style.setProperty('--progress', pct + '%');
+      box.setAttribute('aria-label', '已浏览 ' + done + ' / ' + App.lessons.length + ' 个模块');
+      var txt = $('progress-text');
+      if (txt) { txt.textContent = done + ' / ' + App.lessons.length + ' 模块已浏览'; }
+    }
   }
 
   function esc(s) {
@@ -57,12 +79,16 @@
   function select(i) {
     App.current = i;
     App.quizAnswered = {};
+    App.visited[i] = true;
     var les = App.lessons[i];
-    // 导航高亮
+    // 导航高亮 + 进度
     var items = document.querySelectorAll('.nav-item');
     for (var k = 0; k < items.length; k++) {
       items[k].classList.toggle('active', k === i);
     }
+    updateProgress();
+    var cnt = $('module-count');
+    if (cnt) { cnt.textContent = '模块 ' + (i + 1) + ' / ' + App.lessons.length; }
     $('module-title').textContent = les.title || '';
     $('module-subtitle').textContent = les.subtitle || '';
     $('module-lead').innerHTML = les.lead || '';
@@ -482,7 +508,12 @@
       ov.addEventListener('click', function (e) { if (e.target === ov) { toggleGlossary(false); } });
     }
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { toggleGlossary(false); }
+      if (e.key === 'Escape') { toggleGlossary(false); return; }
+      // "/" 快捷唤起术语速查；输入框内不拦截，避免影响搜索和滑块
+      if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) {
+        e.preventDefault();
+        toggleGlossary(true);
+      }
     });
     renderGlossary();
   }
@@ -511,19 +542,34 @@
     var html = '';
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
-      html += '<div class="glossary-card">' +
+      var hasMore = !!(c.extra || (c.related && c.related.length));
+      html += '<div class="glossary-card' + (hasMore ? ' expandable' : '') + '" tabindex="' + (hasMore ? '0' : '-1') + '" data-idx="' + i + '">' +
         '<div class="glossary-card-head"><span class="glossary-term">' + escHtml(c.term) + '</span>' +
         '<span class="glossary-en">' + escHtml(c.en) + '</span>' +
-        '<span class="glossary-unit">' + escHtml(c.unit) + '</span></div>' +
+        '<span class="glossary-unit">' + escHtml(c.unit) + '</span>' +
+        (hasMore ? '<span class="glossary-toggle" aria-hidden="true">⌄</span>' : '') + '</div>' +
         '<div class="glossary-def">' + escHtml(c.def) + '</div>' +
         (c.formula ? '<div class="glossary-formula">' + escHtml(c.formula) + '</div>' : '') +
         '<div class="glossary-pitfall"><b>易错</b> ' + escHtml(c.pitfall) + '</div>' +
-        (c.extra ? '<div class="glossary-extra">' + escHtml(c.extra) + '</div>' : '') +
-        '<div class="glossary-related">关联模块：' + (c.related || []).map(escHtml).join(' · ') + '</div>' +
+        (hasMore ? '<div class="glossary-more">' +
+          (c.extra ? '<div class="glossary-extra">' + escHtml(c.extra) + '</div>' : '') +
+          '<div class="glossary-related">关联模块：' + (c.related || []).map(escHtml).join(' · ') + '</div>' +
+        '</div>' : '') +
       '</div>';
     }
     list.innerHTML = html || '<div class="glossary-empty">没有匹配的术语，换个关键词试试。</div>';
-    if (foot) { foot.textContent = '显示 ' + cards.length + ' / ' + G.cards.length + ' 条术语卡 · 零外部依赖，全部本地数据'; }
+    // 绑定展开/收起（点击卡片或回车/空格）
+    var cs = list.querySelectorAll('.glossary-card.expandable');
+    for (var k = 0; k < cs.length; k++) {
+      (function (card) {
+        function flip() { card.classList.toggle('open'); }
+        card.addEventListener('click', flip);
+        card.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); }
+        });
+      })(cs[k]);
+    }
+    if (foot) { foot.textContent = '显示 ' + cards.length + ' / ' + G.cards.length + ' 条术语卡 · 点卡片看详情 · 零外部依赖'; }
   }
 
   function escHtml(s) {
