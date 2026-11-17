@@ -1,14 +1,14 @@
 {
-  "capturedAt": "2026-11-17T02:18:19.567Z",
+  "capturedAt": "2026-11-17T02:21:29.926Z",
   "fileUrl": "file:///home/lsx/work/satcom-lab/index.html",
   "shots": {
     "scene3d": {
       "path": "/home/lsx/work/satcom-lab/reports/screenshots/upgraded-scene3d.png",
-      "bytes": 87952
+      "bytes": 88071
     },
     "system": {
       "path": "/home/lsx/work/satcom-lab/reports/screenshots/upgraded-system.png",
-      "bytes": 88224
+      "bytes": 88249
     }
   },
   "pix3d": {
@@ -16,17 +16,17 @@
       "darkPct": 62.6,
       "midPct": 33.3,
       "brightPct": 4.1,
-      "colorBuckets": 107,
+      "colorBuckets": 105,
       "medianLum": 22.7,
       "p90Lum": 58
     },
     "center": {
       "darkPct": 2.6,
-      "midPct": 85.5,
-      "brightPct": 11.9,
-      "colorBuckets": 81,
+      "midPct": 85.4,
+      "brightPct": 12,
+      "colorBuckets": 84,
       "medianLum": 48.7,
-      "p90Lum": 93.7
+      "p90Lum": 94
     }
   },
   "pixSys": {
@@ -49,8 +49,8 @@
   },
   "flow3d": {
     "hashChanged": true,
-    "phaseFrom": 0.09199200000000002,
-    "phaseTo": 0.17398800000000006
+    "phaseFrom": 0.09000000000000001,
+    "phaseTo": 0.1699920000000001
   },
   "flowSys": {
     "hashChanged": true
@@ -121,9 +121,9 @@
       "h": 477,
       "bitDepth": 8,
       "colorType": 2,
-      "bytes": 87952,
+      "bytes": 88071,
       "samples": 47700,
-      "nonBg": 6591,
+      "nonBg": 6593,
       "colors": 160
     },
     "system": {
@@ -131,9 +131,9 @@
       "h": 477,
       "bitDepth": 8,
       "colorType": 2,
-      "bytes": 88224,
+      "bytes": 88249,
       "samples": 47700,
-      "nonBg": 6584,
+      "nonBg": 6586,
       "colors": 151
     },
     "baseline": {
